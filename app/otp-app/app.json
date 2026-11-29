@@ -8,7 +8,9 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "vn.edu.sgu.otp",
-      "permissions": ["android.permission.CAMERA"],
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#1f5fbf"
@@ -20,12 +22,19 @@
     "plugins": [
       [
         "expo-camera",
-        { "cameraPermission": "Cho phép dùng camera để quét mã QR ghép thiết bị." }
+        {
+          "cameraPermission": "Cho phép dùng camera để quét mã QR ghép thiết bị."
+        }
       ],
       [
         "expo-build-properties",
-        { "android": { "usesCleartextTraffic": true } }
-      ]
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-secure-store"
     ]
   }
 }

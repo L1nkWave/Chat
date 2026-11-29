@@ -32,12 +32,11 @@ Thư mục này chứa hai ứng dụng di động:
 
 ## Cấu hình địa chỉ backend
 
-Mỗi app đọc địa chỉ backend từ biến môi trường `EXPO_PUBLIC_API_URL` (và `EXPO_PUBLIC_WS_URL` cho realtime). Khi dùng USB với `adb reverse`, giá trị là `http://localhost:8080`. Khi dùng Wi-Fi, dùng IP LAN của máy tính, ví dụ `http://192.168.1.10:8080`.
+Mỗi app đọc địa chỉ backend từ biến môi trường `EXPO_PUBLIC_API_URL` (và `EXPO_PUBLIC_WS_URL` cho realtime). Khi dùng USB với `adb reverse`, giá trị là `http://localhost:8080`.
 
 ## Trạng thái
 
-| Nội dung | Android | iOS |
+| Ứng dụng | Android | iOS |
 |---|---|---|
-| sgu-app: đăng nhập, giữ phiên, danh sách chat, gửi, sửa, thu hồi tin, nhóm | Cần kiểm thử | Chưa kiểm thử |
-| otp-app: nhận OTP 6 số | Cần kiểm thử | Chưa kiểm thử |
-| otp-app: duyệt Approve/Reject | Chờ backend hoàn thiện | Chưa kiểm thử |
+| sgu-app: đăng nhập, giữ phiên, chat, sửa và thu hồi tin, nhóm | Đã chạy thử | Chưa kiểm thử |
+| otp-app: nhận OTP 6 số, duyệt Approve và Reject | Đã chạy thử | Chưa kiểm thử |

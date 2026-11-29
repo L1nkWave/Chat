@@ -27,6 +27,7 @@ Tài khoản do nhà trường cấp. Không có đăng ký công khai.
 | users-db | PostgreSQL 16 (CSDL `lw-users`) | 15432 |
 | chat-db | MongoDB 7 (replica set `rs0`) | 27017 |
 | redis-sessions | Redis | 16379 |
+| sgu-app (chat) | React Native (Expo), Android. Ứng dụng chat, dùng api-gateway và ws-server | — |
 | otp-app (SGU Approve) | React Native (Expo), Android. Ứng dụng duyệt đăng nhập ADMIN/ROOT, không có cổng máy chủ | — |
 
 - User Service chịu trách nhiệm thực thi Flyway migration cho PostgreSQL lw-users.
@@ -171,6 +172,20 @@ npx expo run:android
 
 Trên Windows, nếu `adb` không được nhận dạng, dùng đường dẫn đầy đủ tới `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`. Để chạy không cần USB, đặt `EXPO_PUBLIC_API_URL=http://<IP máy>:8080` trong `.env` của app (xem README của app).
 
+### 6. Chạy ứng dụng chat (sgu-app)
+
+Ứng dụng chat nằm ở `app/sgu-app`, chạy trên Android. Chi tiết xem `app/sgu-app/README.md`.
+
+```bash
+cd app/sgu-app
+npm install
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:9090 tcp:9090
+npx expo run:android
+```
+
+Trước khi chạy, tạo `.env` trong `app/sgu-app/` với `EXPO_PUBLIC_API_URL` và `EXPO_PUBLIC_WS_URL` (xem README của app).
+
 ## Database Schema Migration (Flyway)
 A. Cách hoạt động
 - Flyway được tích hợp tại User Service.
@@ -215,6 +230,10 @@ unset ROOT_PW
 ```
 
 Lệnh có thể chạy lại để đặt lại mật khẩu root; mỗi lần chạy sẽ ghi đè mật khẩu cũ.
+
+**Lưu ý về 2FA của root:** tài khoản ADMIN và ROOT chỉ bị yêu cầu duyệt 2FA khi trong database đã có bản ghi bật 2FA. Nếu đăng nhập lần đầu đã hiện màn "Duyệt đăng nhập", database cũ (Docker volume từ lần chạy trước) vẫn còn bản ghi này. Có hai cách:
+- Duyệt bằng otp-app nếu điện thoại đúng là thiết bị đã ghép với tài khoản đó.
+- Bắt đầu sạch hoàn toàn: trong `backend/` chạy `docker compose down -v`, rồi làm lại từ bước 2. Lệnh này xoá **toàn bộ** dữ liệu Docker, gồm cả dữ liệu học vụ đã import.
 
 Sau khi đăng nhập bằng `root`, đổi mật khẩu, rồi vào **Xác thực hai lớp** để bật 2FA cho tài khoản này. Bật 2FA cần cài ứng dụng SGU Approve trên điện thoại và ghép với tài khoản (xem `app/otp-app/README.md`). Ghi lại 8 mã khôi phục hiện ra sau khi bật.
 
