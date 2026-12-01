@@ -67,6 +67,8 @@ function errorText(err: unknown, fallback: string): string {
 export default function ChatRoomScreen({ chat, myId, onBack }: Props) {
   // Tin nhắn xếp mới nhất trước, hiển thị ngược để tin mới nằm dưới cùng.
   const [messages, setMessages] = useState<MessageDto[]>([]);
+  // Tên thành viên theo userId, dùng khi tin realtime không kèm tên người gửi
+  const [memberNames, setMemberNames] = useState<Record<string, string>>({});
   // Đoạn chat đã tải xong tin nhắn; đổi chat thì đang tải cho đến khi xong.
   const [loadedChatId, setLoadedChatId] = useState<string | null>(null);
   const loading = loadedChatId !== chat.id;
@@ -125,7 +127,9 @@ export default function ChatRoomScreen({ chat, myId, onBack }: Props) {
     let active = true;
     fetchGroupDetails(chat.id)
       .then((d) => {
-        if (active) setIsAdmin(d.members.some((m) => m.userId === String(myId) && m.isAdmin));
+        if (!active) return;
+        setIsAdmin(d.members.some((m) => m.userId === String(myId) && m.isAdmin));
+        setMemberNames(Object.fromEntries(d.members.map((m) => [m.userId, m.name])));
       })
       .catch(() => {});
     return () => {
@@ -438,9 +442,14 @@ export default function ChatRoomScreen({ chat, myId, onBack }: Props) {
               if (isMemberNotice(item)) {
                 return <Text style={styles.system}>{messagePreview(item)}</Text>;
               }
+              // Tin realtime có thể thiếu tên người gửi: lấy tên từ danh sách thành viên.
+              const withName =
+                item.author && !item.author.name
+                  ? { ...item, author: { ...item.author, name: memberNames[String(item.author.id)] ?? "" } }
+                  : item;
               return (
                 <Bubble
-                  message={item}
+                  message={withName}
                   mine={isMine(item)}
                   showAuthor={isGroup}
                   headers={headers}
