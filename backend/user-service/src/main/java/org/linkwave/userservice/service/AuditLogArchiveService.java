@@ -49,10 +49,15 @@ public class AuditLogArchiveService {
             zone = "Asia/Ho_Chi_Minh"
     )
     public void scheduledArchive() {
+        log.info("Audit archive scheduler triggered.");
+
         try {
             archiveExpiredLogs();
         } catch (Exception e) {
-            log.error("Failed to archive expired audit logs. Database records are retained.", e);
+            log.error(
+                    "Failed to archive expired audit logs. Database records are retained.",
+                    e
+            );
         }
     }
 
@@ -79,7 +84,10 @@ public class AuditLogArchiveService {
         final long maxId = repository.findMaxIdBefore(cutoff);
 
         if (maxId == 0) {
-            log.debug("No expired audit logs found.");
+            log.info(
+                    "No expired audit logs found. cutoff={}",
+                    cutoff
+            );
             return;
         }
 

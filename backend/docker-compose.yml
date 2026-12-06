@@ -55,6 +55,12 @@ services:
       retries: 3
     env_file: .env
     environment:
+      FILE_STORAGE_FOLDER: "/storage"
+
+      AUDIT_RETENTION_DAYS: "90"
+      AUDIT_ARCHIVE_CRON: "0 0 2 * * *"
+      AUDIT_ARCHIVE_DIRECTORY: "/storage/audit-archives"
+
       SPRING_APPLICATION_JSON: '{
         "spring.datasource.url": "$USERS_DB_URL",
         "spring.datasource.username": "$DB_USER",
@@ -62,12 +68,11 @@ services:
         "spring.jpa.properties.hibernate.show_sql": true,
         "eureka.client.service-url.defaultZone": "$DISCOVERY_URL",
         "eureka.instance.prefer-ip-address": false,
-        "eureka.instance.hostname": "user-service",
-        "files.storage-folder": "/media",
-        "audit.archive-directory": "/audit-archives"
+        "eureka.instance.hostname": "user-service"
       }'
+
     volumes:
-      - audit-archive-data:/audit-archives
+      - ../storage:/storage
 
   auth-service:
     container_name: "auth-service"
@@ -145,13 +150,17 @@ services:
         condition: service_completed_successfully
     env_file: .env
     environment:
+      FILE_STORAGE_FOLDER: "/storage"
+
       SPRING_APPLICATION_JSON: '{
-        "eureka.client.service-url.defaultZone": "$DISCOVERY_URL",
-        "eureka.instance.prefer-ip-address": false,
-        "eureka.instance.hostname": "chat-service",
-        "files.storage-folder": "/media",
-        "spring.mongodb.uri": "$CHAT_DB_URL"
-      }'
+       "eureka.client.service-url.defaultZone": "$DISCOVERY_URL",
+       "eureka.instance.prefer-ip-address": false,
+       "eureka.instance.hostname": "chat-service",
+       "spring.mongodb.uri": "$CHAT_DB_URL"
+     }'
+
+    volumes:
+      - ../storage:/storage
 
   redis-sessions:
     container_name: "redis-sessions"

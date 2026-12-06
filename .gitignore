@@ -15,4 +15,5 @@ login.json
 register.json
 cp.json
 
-**/audit-archives/
+# Audit archives
+/storage/audit-archives/
