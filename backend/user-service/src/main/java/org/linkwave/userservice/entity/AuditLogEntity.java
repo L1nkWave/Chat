@@ -7,7 +7,10 @@ import java.time.ZonedDateTime;
 
 import static java.time.ZonedDateTime.now;
 
-/** Nhật ký hệ thống: ai làm gì, với đối tượng nào, lúc nào, từ IP nào. Giữ 1 năm. */
+/**
+ * Nhật ký hệ thống: ai làm gì, với đối tượng nào, lúc nào, từ IP nào.
+ * Log cũ hơn 90 ngày được archive thành file trước khi xóa khỏi database.
+ */
 @Entity
 @Table(name = "audit_logs")
 @Getter
