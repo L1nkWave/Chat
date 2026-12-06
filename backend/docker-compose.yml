@@ -64,7 +64,10 @@ services:
         "eureka.instance.prefer-ip-address": false,
         "eureka.instance.hostname": "user-service",
         "files.storage-folder": "/media"
+        "audit.archive-directory": "/audit-archives"
       }'
+    volumes:
+      - audit-archive-data:/audit-archives
 
   auth-service:
     container_name: "auth-service"
@@ -215,3 +218,4 @@ services:
 volumes:
   users-db-data:
   chat-db-data:
+  audit-archive-data:

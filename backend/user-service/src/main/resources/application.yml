@@ -49,6 +49,16 @@ spring:
 files:
   storage-folder: '${FILE_STORAGE_FOLDER:./storage}'
 
+audit:
+  # Thời gian giữ log trong database
+  retention-days: ${AUDIT_RETENTION_DAYS:90}
+
+  # Chạy mỗi ngày vào 02:00
+  archive-cron: ${AUDIT_ARCHIVE_CRON:0 0 2 * * *}
+
+  # Thư mục lưu các file archive
+  archive-directory: ${AUDIT_ARCHIVE_DIRECTORY:./audit-archives}
+
 app:
   registration-enabled: ${REGISTRATION_ENABLED:false}
   # Khóa mã hóa CCCD (AES-256) và khóa chỉ mục chống trùng (HMAC). Mỗi khóa 32 byte, mã base64.
