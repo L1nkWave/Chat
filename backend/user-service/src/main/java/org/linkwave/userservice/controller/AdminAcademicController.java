@@ -19,6 +19,7 @@ import org.linkwave.userservice.entity.ScopeType;
 import org.linkwave.userservice.exception.UnacceptableRequestDataException;
 import org.linkwave.userservice.service.AccessPolicyService;
 import org.linkwave.userservice.service.AuditService;
+import org.linkwave.userservice.academic.SpreadsheetReader.Format;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -38,8 +39,8 @@ import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.NO_CONTENT;
 
 /**
- * Nhập dữ liệu học vụ từ Excel và nhập học kỳ bằng form. Cần quyền import.run (ROOT và ADMIN có quyền này).
- * Mặc định dryRun = true: chỉ kiểm tra file và báo lỗi. Gửi dryRun=false để ghi thật.
+ * Nhập dữ liệu học vụ từ file XLSX/CSV và nhập học kỳ bằng form.
+ * Cần quyền import.run.
  */
 @RestController
 @RequestMapping("/api/v1/admin/academic")
@@ -213,32 +214,76 @@ public class AdminAcademicController {
         audit.record(actor, id == null ? "CLASS_CREATE" : "CLASS_UPDATE", "CLASS", body.code(), null, ip(request));
     }
 
-    @PostMapping(value = "/import/{kind}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ImportReport importFile(@PathVariable String kind,
-                                   @RequestParam("file") MultipartFile file,
-                                   @RequestParam(defaultValue = "true") boolean dryRun,
-                                   HttpServletRequest request) throws IOException {
+    @PostMapping(
+            value = "/import/{kind}",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ImportReport importFile(
+            @PathVariable String kind,
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(defaultValue = "true") boolean dryRun,
+            HttpServletRequest request
+    ) throws IOException {
+
         final Long actor = currentAdminId();
+
         access.require(actor, "import.run", SCHOOL, null);
+
         final Kind parsedKind = parseKind(kind);
 
         if (file.isEmpty()) {
-            throw new UnacceptableRequestDataException("Chưa chọn file");
+            throw new UnacceptableRequestDataException(
+                    "Chưa chọn file"
+            );
         }
-        final String fileName = Objects.toString(file.getOriginalFilename(), "").toLowerCase(Locale.ROOT);
-        if (!fileName.endsWith(".xlsx")) {
-            throw new UnacceptableRequestDataException("Chỉ nhận file .xlsx đúng mẫu");
+
+        final String fileName = Objects.toString(
+                file.getOriginalFilename(),
+                ""
+        ).trim().toLowerCase(Locale.ROOT);
+
+        final Format format;
+
+        if (fileName.endsWith(".xlsx")) {
+
+            format = Format.XLSX;
+
+        } else if (fileName.endsWith(".csv")) {
+
+            format = Format.CSV;
+
+        } else {
+
+            throw new UnacceptableRequestDataException(
+                    "Chỉ nhận file .xlsx hoặc .csv đúng mẫu"
+            );
         }
 
         final ImportReport report;
+
         try (InputStream in = file.getInputStream()) {
-            report = importService.run(parsedKind, in, dryRun);
+
+            report = importService.run(
+                    parsedKind,
+                    in,
+                    dryRun,
+                    format
+            );
         }
+
         if (!dryRun && report.written() > 0) {
-            // Nhật ký chỉ ghi số dòng, không ghi mật khẩu tạm
-            audit.record(actor, "IMPORT_" + parsedKind.name(), "IMPORT", parsedKind.name(),
-                    "rows=" + report.written(), ip(request));
+
+            // Nhật ký chỉ ghi số dòng, không ghi mật khẩu tạm.
+            audit.record(
+                    actor,
+                    "IMPORT_" + parsedKind.name(),
+                    "IMPORT",
+                    parsedKind.name(),
+                    "rows=" + report.written(),
+                    ip(request)
+            );
         }
+
         return report;
     }
 

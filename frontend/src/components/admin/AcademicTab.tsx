@@ -432,16 +432,21 @@ export function ImportCard({ spec }: { spec: CardSpec }) {
 
             <div className="flex flex-col gap-1">
                 <label htmlFor={inputId} className={LABEL}>
-                    File .xlsx
+                    File .xlsx hoặc .csv
                 </label>
+
                 <input
                     id={inputId}
                     type="file"
-                    accept=".xlsx"
+                    accept=".xlsx,.csv"
                     disabled={busy}
                     onChange={(event) => pick(event.target.files?.[0] ?? null)}
                     className="w-full text-sm text-ink file:mr-3 file:h-8 file:cursor-pointer file:rounded-md file:border file:border-line file:bg-surface file:px-3 file:text-sm file:font-medium file:text-ink hover:file:bg-tint disabled:opacity-50"
                 />
+
+                <p className={HELP}>
+                    CSV cần được lưu bằng UTF-8 và sử dụng đúng tên cột trong mẫu import.
+                </p>
             </div>
 
             <div className="flex flex-wrap gap-2">

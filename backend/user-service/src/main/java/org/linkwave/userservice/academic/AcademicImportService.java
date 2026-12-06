@@ -24,7 +24,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Nhập dữ liệu học vụ từ file .xlsx. Quy tắc chung:
+ * Nhập dữ liệu học vụ từ file .xlsx/.csv. Quy tắc chung:
  * - Kiểm tra toàn bộ file trước. Chỉ ghi khi không có dòng lỗi nào (nhập tất cả hoặc không nhập gì).
  * - dryRun = true chỉ kiểm tra và báo lỗi, không ghi.
  * - Nhập lại cùng một file không tạo bản ghi trùng (upsert theo khóa tự nhiên). Báo số dòng thêm mới và số dòng cập nhật.
@@ -147,10 +147,40 @@ public class AcademicImportService {
     private final CccdCipher cipher;
     private final UserProfileService profiles;
 
+    /**
+     * Mặc định sử dụng XLSX để giữ tương thích với những nơi
+     * đang gọi run() mà không truyền định dạng.
+     */
     @Transactional
-    public ImportReport run(Kind kind, InputStream in, boolean dryRun) throws IOException {
-        final Table table = SpreadsheetReader.read(in);
+    public ImportReport run(
+            Kind kind,
+            InputStream in,
+            boolean dryRun
+    ) throws IOException {
+
+        return run(
+                kind,
+                in,
+                dryRun,
+                SpreadsheetReader.Format.XLSX
+        );
+    }
+
+    /**
+     * Import dữ liệu từ XLSX hoặc CSV.
+     */
+    @Transactional
+    public ImportReport run(
+            Kind kind,
+            InputStream in,
+            boolean dryRun,
+            SpreadsheetReader.Format format
+    ) throws IOException {
+
+        final Table table = SpreadsheetReader.read(in, format);
+
         final List<RowError> errors = new ArrayList<>();
+
         final Outcome outcome = switch (kind) {
             case FACULTIES -> faculties(table, dryRun, errors);
             case CLASSES -> classes(table, dryRun, errors);
@@ -162,9 +192,18 @@ public class AcademicImportService {
             case DUTIES -> duties(table, dryRun, errors);
             case TERMS -> terms(table, dryRun, errors);
         };
-        return new ImportReport(kind.name(), dryRun, table.rows().size(), outcome.valid(), outcome.written(),
-                outcome.inserted(), outcome.updated(),
-                errors.stream().limit(MAX_REPORTED_ERRORS).toList(), outcome.created());
+
+        return new ImportReport(
+                kind.name(),
+                dryRun,
+                table.rows().size(),
+                outcome.valid(),
+                outcome.written(),
+                outcome.inserted(),
+                outcome.updated(),
+                errors.stream().limit(MAX_REPORTED_ERRORS).toList(),
+                outcome.created()
+        );
     }
 
     /** Thêm hoặc sửa một học kỳ từ form. Trả lỗi nếu dữ liệu không hợp lệ hoặc khoảng ngày trùng học kỳ khác. */

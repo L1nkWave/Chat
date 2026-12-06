@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Thêm, sửa, xóa khoa và lớp bằng form. Dùng cùng bảng với import Excel nên không tạo bản ghi trùng.
+ * Thêm, sửa, xóa khoa và lớp bằng form. Dùng cùng bảng với import Excel/csv nên không tạo bản ghi trùng.
  * Không xóa khoa còn lớp, không xóa lớp còn sinh viên hoặc thời khóa biểu, không đổi mã lớp đã có sinh viên.
  */
 @Service

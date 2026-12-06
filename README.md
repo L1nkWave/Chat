@@ -9,7 +9,7 @@ Chat nội bộ cho Đại học Sài Gòn, kiểu Zalo: chat riêng, nhóm lớ
 - **Bot**: `/tkb` (thời khóa biểu), `/lichthi`, `/lop`, `/lichgac`.
 - **Tài khoản**: hồ sơ, đổi số điện thoại và địa chỉ, đổi mật khẩu, đăng xuất mọi thiết bị. Ứng dụng di động giữ phiên bằng refresh token lưu trên máy; web dùng cookie.
 - **Xác thực hai lớp (2FA)**: bật cho ADMIN và ROOT. Duyệt đăng nhập bằng ứng dụng SGU Approve trên điện thoại (`app/otp-app`), có mã 6 số dự phòng và 8 mã khôi phục. ROOT có thể đặt lại 2FA cho ADMIN sau thời gian chờ.
-- **Quản trị học vụ**: import Excel (khoa, lớp, sinh viên, giảng viên, thời khóa biểu, học kỳ, môn học, lịch thi, lịch gác thi), đồng bộ nhóm học vụ theo bấm nút, quản lý người dùng, vai trò, phân quyền, báo cáo tin nhắn, nhật ký hệ thống.
+- **Quản trị học vụ**: import Excel/CSV (khoa, lớp, sinh viên, giảng viên, thời khóa biểu, học kỳ, môn học, lịch thi, lịch gác thi), đồng bộ nhóm học vụ theo bấm nút, quản lý người dùng, vai trò, phân quyền, báo cáo tin nhắn, nhật ký hệ thống.
 
 Tài khoản do nhà trường cấp. Không có đăng ký công khai.
 
