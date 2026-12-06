@@ -63,7 +63,7 @@ services:
         "eureka.client.service-url.defaultZone": "$DISCOVERY_URL",
         "eureka.instance.prefer-ip-address": false,
         "eureka.instance.hostname": "user-service",
-        "files.storage-folder": "/media"
+        "files.storage-folder": "/media",
         "audit.archive-directory": "/audit-archives"
       }'
     volumes:
