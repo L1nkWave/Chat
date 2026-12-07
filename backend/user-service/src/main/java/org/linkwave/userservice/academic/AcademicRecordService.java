@@ -181,7 +181,7 @@ public class AcademicRecordService {
         }
     }
 
-    /** Thêm môn học bằng form. Các loại khác nhập bằng file Excel hoặc form riêng. */
+    /** Thêm môn học bằng form. Các loại khác nhập bằng file Excel/csv hoặc form riêng. */
     @Transactional
     public void createSubject(String code, String name) {
         final String cleanCode = code == null ? "" : code.trim();
