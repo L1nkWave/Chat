@@ -40,8 +40,12 @@ public class RoomBookingEmailService {
 
         final String baseUrl = publicBaseUrl.replaceAll("/+$", "");
         final String encodedToken = URLEncoder.encode(rawToken, StandardCharsets.UTF_8);
+        // Email links are GET-only previews. The actual decision is submitted by
+        // a POST form rendered by RoomBookingResponseController on this same origin.
         final String approveUrl = baseUrl + "/api/v1/room-bookings/respond?token=" + encodedToken + "&action=APPROVE";
         final String rejectUrl = baseUrl + "/api/v1/room-bookings/respond?token=" + encodedToken + "&action=REJECT";
+        final String approveUrlHtml = HtmlUtils.htmlEscape(approveUrl);
+        final String rejectUrlHtml = HtmlUtils.htmlEscape(rejectUrl);
 
         final String requesterNameText = valueOr(requesterName,
                 valueOr(booking.getRequesterUsername(), "ID " + booking.getRequesterId()));
@@ -77,7 +81,8 @@ public class RoomBookingEmailService {
                   <p style="font-size:12px;color:#666">Liên kết có thời hạn %d giờ. Mở liên kết chưa làm thay đổi yêu cầu; cần xác nhận trên trang tiếp theo.</p>
                 </body></html>
                 """.formatted(bookingId, requesterNameHtml, requesterUsernameHtml, booking.getRequesterId(),
-                requesterPhoneHtml, date, start, end, booking.getAttendeeCount(), approveUrl, rejectUrl, tokenTtlHours);
+                requesterPhoneHtml, date, start, end, booking.getAttendeeCount(),
+                approveUrlHtml, rejectUrlHtml, tokenTtlHours);
 
         final String text = "Yêu cầu đặt phòng họp #" + booking.getId() + "\n"
                 + "Người yêu cầu: " + requesterNameText + "\n"

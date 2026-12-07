@@ -90,6 +90,7 @@ public class RoomBookingResponseController {
                 <p><b>Thời gian:</b> %s – %s</p>
                 <p><b>Số lượng sinh viên:</b> %d</p>
                 %s
+                <!-- This page is served by the API Gateway; the POST therefore stays same-origin. -->
                 <form method="post" action="/api/v1/room-bookings/respond">
                   <input type="hidden" name="token" value="%s">
                   <input type="hidden" name="action" value="%s">
@@ -125,6 +126,9 @@ public class RoomBookingResponseController {
                 .cacheControl(CacheControl.noStore())
                 .header("Referrer-Policy", "no-referrer")
                 .header("X-Content-Type-Options", "nosniff")
+                .header("Content-Security-Policy",
+                        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
+                                + "frame-ancestors 'none'; base-uri 'none'")
                 .body(body);
     }
 

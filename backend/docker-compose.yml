@@ -163,6 +163,13 @@ services:
     volumes:
       - ../storage:/storage
 
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://localhost:8083/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
   redis-sessions:
     container_name: "redis-sessions"
     image: redis:7.2.4-alpine
@@ -216,13 +223,14 @@ services:
     depends_on:
       auth-service:
         condition: service_healthy
+      chat-service:
+        condition: service_healthy
     env_file: .env
     environment:
       SPRING_APPLICATION_JSON: '{
         "eureka.client.service-url.defaultZone": "$DISCOVERY_URL",
         "eureka.instance.prefer-ip-address": false,
-        "eureka.instance.hostname": "api-gateway",
-        "spring.cloud.gateway.globalcors.cors-configurations.[/**].allowedOrigins": "$ORIGINS"
+        "eureka.instance.hostname": "api-gateway"
       }'
 
 volumes:

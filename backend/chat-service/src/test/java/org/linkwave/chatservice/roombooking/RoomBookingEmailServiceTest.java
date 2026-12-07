@@ -72,6 +72,13 @@ class RoomBookingEmailServiceTest {
         assertTrue(allText.contains("token=raw%2B%2Ftoken%3D&action=APPROVE"));
         assertTrue(allText.contains("token=raw%2B%2Ftoken%3D&action=REJECT"));
         assertTrue(allText.contains("72 giờ"));
+
+        // The email itself must only link to a read-only GET preview page.
+        // The decision POST form is rendered by the application after the link is opened.
+        String html = extractHtml(readSerializedMessage());
+        assertTrue(html.contains("href=\"https://chat.example.edu.vn/api/v1/room-bookings/respond?token=raw%2B%2Ftoken%3D&amp;action=APPROVE\""));
+        assertTrue(html.contains("href=\"https://chat.example.edu.vn/api/v1/room-bookings/respond?token=raw%2B%2Ftoken%3D&amp;action=REJECT\""));
+        assertFalse(html.toLowerCase().contains("<form"));
     }
 
     @Test
