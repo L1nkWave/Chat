@@ -174,8 +174,8 @@ public class RoomBookingService {
             if (room == null || room.isBlank()) {
                 throw new IllegalArgumentException("Vui lòng nhập số phòng trước khi xác nhận đồng ý.");
             }
-            if (room.length() > 32 || !room.matches("[\\p{L}\\p{N}][\\p{L}\\p{N} ._/-]{0,31}")) {
-                throw new IllegalArgumentException("Số phòng không hợp lệ (tối đa 32 ký tự). ");
+            if (room.trim().length() > 32) {
+                throw new IllegalArgumentException("Số phòng không được quá 32 ký tự.");
             }
         }
 
