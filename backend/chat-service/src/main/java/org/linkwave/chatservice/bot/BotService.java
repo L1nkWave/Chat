@@ -24,6 +24,7 @@ import java.util.Set;
 import static java.util.stream.Collectors.toSet;
 import static org.linkwave.chatservice.common.RequestUtils.userDetails;
 import org.linkwave.chatservice.chat.duo.NewChatRequest;
+import org.linkwave.chatservice.roombooking.RoomBookingBotHandler;
 
 /**
  * Trợ lý hệ thống. Chỉ phản hồi trong chat 1-1 giữa người dùng và tài khoản bot.
@@ -41,6 +42,7 @@ public class BotService {
     private final MessageService messageService;
     private final WSServiceClient wsClient;
     private final AcademicBotHandler academic;
+    private final RoomBookingBotHandler roomBooking;
 
     /** ID tài khoản bot trong bảng users. 0 nghĩa là tắt bot. */
     @Value("${bot.user-id:0}")
@@ -56,6 +58,8 @@ public class BotService {
             new Command("/lichthi", STUDENT_OR_LECTURER, "Lịch thi"),
             new Command("/lop", STUDENT_OR_LECTURER, "Các lớp/nhóm của tôi"),
             new Command("/lichgac", Set.of("ROLE_LECTURER"), "Lịch gác thi"),
+            new Command("/datphong", Set.of("ROLE_LECTURER", "ROLE_ADMIN", "ROLE_ROOT"), "Yêu cầu đặt phòng họp"),
+            new Command("/lichhop", Set.of("ROLE_LECTURER", "ROLE_ADMIN", "ROLE_ROOT"), "Lịch phòng họp đã được xác nhận"),
             new Command("/baocao", Set.of("ROLE_ADMIN", "ROLE_ROOT"), "Báo cáo chờ xử lý"),
             new Command("/role", Set.of("ROLE_ROOT"), "Gán/thu hồi vai trò")
     );
@@ -82,7 +86,7 @@ public class BotService {
                 return;
             }
 
-            final String reply = answer(text.trim(), currentAuthorities(), initiator.userId());
+            final String reply = answer(text.trim(), currentAuthorities(), initiator.userId(), userDetails().username(), initiator.bearer());
             final MessageDto sent = messageService.saveTextMessage(botUserId, chatId, new NewTextMessage(reply));
 
             wsClient.notifyBotMessage(initiator.bearer(), new BotMessageNotification(
@@ -92,7 +96,7 @@ public class BotService {
         }
     }
 
-    String answer(String input, Set<String> authorities, Long userId) {
+    String answer(String input, Set<String> authorities, Long userId, String username, String bearer) {
         final String name = input.split("\\s+")[0].toLowerCase(Locale.ROOT);
 
         if (name.equals("/help")) {
@@ -115,6 +119,8 @@ public class BotService {
             case "/lichthi" -> academic.exams(userId);
             case "/lop" -> academic.classes(userId);
             case "/lichgac" -> academic.duties(userId);
+            case "/datphong" -> roomBooking.request(userId, username, bearer, input);
+            case "/lichhop" -> roomBooking.upcoming(userId);
             default -> "Lệnh " + command.name() + " đang được phát triển.";
         };
     }

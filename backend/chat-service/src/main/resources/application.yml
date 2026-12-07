@@ -30,6 +30,19 @@ spring:
   # Thuộc tính cũ bị bỏ qua, nên DB rơi về mặc định "test".
   mongodb:
     uri: 'mongodb://localhost:27017/linkwave?replicaSet=rs0'
+    auto-index-creation: true
+
+  mail:
+    host: ${ROOM_BOOKING_SMTP_HOST:}
+    port: ${ROOM_BOOKING_SMTP_PORT:587}
+    username: ${ROOM_BOOKING_SMTP_USERNAME:}
+    password: ${ROOM_BOOKING_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 files:
   storage-folder: '${FILE_STORAGE_FOLDER:./storage}'
@@ -44,3 +57,11 @@ bot:
   user-id: ${BOT_USER_ID:0}
 internal:
   service-key: ${INTERNAL_SERVICE_KEY}
+# Room booking by SGU Bot. The public base URL must reach the API gateway.
+room-booking:
+  mail-to: ${ROOM_BOOKING_EMAIL_TO:}
+  mail-from: ${ROOM_BOOKING_EMAIL_FROM:${ROOM_BOOKING_SMTP_USERNAME:}}
+  public-base-url: ${ROOM_BOOKING_PUBLIC_BASE_URL:}
+  default-duration-minutes: ${ROOM_BOOKING_DEFAULT_DURATION_MINUTES:120}
+  max-attendees: ${ROOM_BOOKING_MAX_ATTENDEES:2000}
+  response-token-ttl-hours: 72

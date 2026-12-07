@@ -36,6 +36,7 @@ public class SecurityConfiguration {
                 .sessionManagement(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(matcherRegistry -> matcherRegistry
+                        .requestMatchers("/api/v*/ws-chats/internal/**").permitAll()
                         .requestMatchers("/api/v*/ws-chats/**").hasRole("USER")
                         .anyRequest().permitAll())
 

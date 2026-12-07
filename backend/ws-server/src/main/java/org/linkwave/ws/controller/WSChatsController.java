@@ -98,6 +98,20 @@ public class WSChatsController {
 
     public record MembershipNotification(String action, Long memberId, Long initiatorId) {}
 
+    /** Callback notifications from chat-service; InternalCallFilter requires X-Internal-Key. */
+    @PostMapping("/internal/bot-messages")
+    @ResponseStatus(NO_CONTENT)
+    public void notifyBotMessageInternal(@RequestBody BotMessageNotification notification) {
+        notifyBotMessage(notification);
+    }
+
+    /** Add an online recipient to the Redis chat index without storing an end-user JWT. */
+    @PostMapping("/internal/{chatId}/members/{memberId}")
+    @ResponseStatus(NO_CONTENT)
+    public void addMemberInternal(@PathVariable String chatId, @PathVariable Long memberId) {
+        chatRepository.addMember(memberId, chatId);
+    }
+
     @PostMapping("/bot-messages")
     @ResponseStatus(NO_CONTENT)
     public void notifyBotMessage(@RequestBody BotMessageNotification notification) {

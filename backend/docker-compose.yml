@@ -50,9 +50,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: [ "CMD", "wget", "-qO-", "http://localhost:8082/actuator/health" ]
-      interval: 5s
+      interval: 10s
       timeout: 5s
       retries: 3
+      start_period: 40s
     env_file: .env
     environment:
       FILE_STORAGE_FOLDER: "/storage"
