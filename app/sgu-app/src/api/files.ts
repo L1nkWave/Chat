@@ -1,5 +1,5 @@
 import * as FileSystem from "expo-file-system/legacy";
-import * as IntentLauncher from "expo-intent-launcher";
+import { File } from "expo-file-system";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { API_URL } from "../config";
 import { getAccessToken } from "../storage/tokens";
@@ -59,18 +59,12 @@ export async function downloadMessageFile(messageId: string, filename: string): 
   }
 }
 
-/** Mở tệp đã tải về bằng ứng dụng có sẵn trên Android. */
+/** Mở tệp đã tải về bằng trình xem tài liệu của hệ điều hành. */
 export async function openMessageFile(messageId: string, filename: string, contentType?: string | null): Promise<void> {
-  const contentUri = await FileSystem.getContentUriAsync(localFilePath(messageId, filename));
-  try {
-    await IntentLauncher.startActivityAsync("android.intent.action.VIEW", {
-      data: contentUri,
-      flags: 1, // FLAG_GRANT_READ_URI_PERMISSION
-      type: contentType || "application/octet-stream",
-    });
-  } catch {
-    throw new Error("Không có ứng dụng nào trên máy mở được tệp này.");
-  }
+  await File.preview(new File(localFilePath(messageId, filename)), {
+    title: filename,
+    mimeType: contentType || undefined,
+  });
 }
 
 /** Tải ảnh về thư mục tạm rồi lưu vào bộ sưu tập (Pictures) của điện thoại. */

@@ -27,7 +27,7 @@ Tài khoản do nhà trường cấp. Không có đăng ký công khai.
 | users-db | PostgreSQL 16 (CSDL `lw-users`) | 15432 |
 | chat-db | MongoDB 7 (replica set `rs0`) | 27017 |
 | redis-sessions | Redis | 16379 |
-| sgu-app (chat) | React Native (Expo), Android. Ứng dụng chat, dùng api-gateway và ws-server | — |
+| sgu-app (chat) | React Native (Expo), Android và iOS. Ứng dụng chat, dùng api-gateway và ws-server | — |
 | otp-app (SGU Approve) | React Native (Expo), Android. Ứng dụng duyệt đăng nhập ADMIN/ROOT, không có cổng máy chủ | — |
 
 - User Service chịu trách nhiệm thực thi Flyway migration cho PostgreSQL lw-users.
@@ -48,7 +48,7 @@ frontend/
   src/app/        Các trang (chat, admin, account, login, change-password, security/2fa)
   src/components/ Giao diện theo khu vực; components/ui là bộ thành phần dùng chung
   src/lib/        Gọi API, WebSocket, định dạng dữ liệu
-app/sgu-app/    Ứng dụng chat trên Android. Xem app/sgu-app/README.md
+app/sgu-app/    Ứng dụng chat Android/iOS. Xem app/sgu-app/README.md
 app/otp-app/     Ứng dụng SGU Approve (Android). Xem app/otp-app/README.md
 test-data/        9 file Excel mẫu để import (xem bên dưới)
 scripts/reset/    Script xóa dữ liệu (chỉ chạy khi cần, xem bên dưới)
@@ -160,31 +160,11 @@ Lập trình viên tự tạo tài khoản root trong môi trường local. Đ�
 
 ### 5. Chạy ứng dụng duyệt đăng nhập (otp-app)
 
-Ứng dụng SGU Approve nằm ở `app/otp-app`, chạy trên Android. Chi tiết xem `app/otp-app/README.md`.
-
-```bash
-cd app/otp-app
-npm install
-npx expo install expo-build-properties   # lần đầu
-adb reverse tcp:8080 tcp:8080            # chạy qua USB
-npx expo run:android
-```
-
-Trên Windows, nếu `adb` không được nhận dạng, dùng đường dẫn đầy đủ tới `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`. Để chạy không cần USB, đặt `EXPO_PUBLIC_API_URL=http://<IP máy>:8080` trong `.env` của app (xem README của app).
+Ứng dụng SGU Approve dùng để nhận OTP và duyệt đăng nhập. Có thể chạy trên điện thoại bằng Expo Go qua LAN hoặc Tailscale; cách build native Android cũ vẫn được giữ. Xem hướng dẫn cài đặt, cấu hình backend và tất cả cách chạy trong [README của otp-app](./app/otp-app/README.md). Hướng dẫn chung về Expo Go và kết nối mạng nằm trong [README thư mục app](./app/README.md).
 
 ### 6. Chạy ứng dụng chat (sgu-app)
 
-Ứng dụng chat nằm ở `app/sgu-app`, chạy trên Android. Chi tiết xem `app/sgu-app/README.md`.
-
-```bash
-cd app/sgu-app
-npm install
-adb reverse tcp:8080 tcp:8080
-adb reverse tcp:9090 tcp:9090
-npx expo run:android
-```
-
-Trước khi chạy, tạo `.env` trong `app/sgu-app/` với `EXPO_PUBLIC_API_URL` và `EXPO_PUBLIC_WS_URL` (xem README của app).
+Ứng dụng chat dùng chung mã nguồn cho Android và iOS, có thể chạy bằng Expo Go trên điện thoại. README riêng có các bước chạy Expo Go qua LAN/khác mạng bằng Tailscale và vẫn giữ hướng dẫn Android native cũ. Xem [README của sgu-app](./app/sgu-app/README.md) và [hướng dẫn chung cho ứng dụng di động](./app/README.md).
 
 ## Database Schema Migration (Flyway)
 A. Cách hoạt động

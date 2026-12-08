@@ -1,6 +1,6 @@
 # sgu-app
 
-Ứng dụng chat SGU Chat trên điện thoại Android. Dùng chung backend và tài khoản với web.
+Ứng dụng chat SGU Chat cho Android và iOS, dùng chung backend và tài khoản với web.
 
 ## Chức năng
 
@@ -18,29 +18,73 @@
 
 Ngoài phạm vi hiện tại: thông báo đẩy khi có tin mới.
 
-## Chạy
+## Chạy bằng Expo Go (Android và iOS)
 
-Chạy trong thư mục `app\sgu-app` bằng PowerShell:
+Cài Expo Go từ Google Play hoặc App Store. Đảm bảo api-gateway (cổng `8080`) và ws-server (cổng `9090`) đang chạy. Expo Go tải JavaScript từ máy tính đang chạy Metro, nên máy tính phải bật trong lúc sử dụng.
 
-```powershell
-cd app\sgu-app
-npm install
-npx expo run:android
-```
+### Cùng mạng LAN
 
-Trước khi chạy, tạo file `.env` trong `app/sgu-app/` với:
+1. Kết nối điện thoại và máy tính cùng Wi-Fi. Trên máy backend, chạy `ipconfig` và lấy IPv4 của card mạng đang dùng. Tránh Wi-Fi khách hoặc mạng bật client isolation.
+2. Tạo `app/sgu-app/.env` và thay `<IP-may-chay-backend>` bằng địa chỉ trên:
 
-```
+   ```dotenv
+   EXPO_PUBLIC_API_URL=http://<IP-may-chay-backend>:8080
+   EXPO_PUBLIC_WS_URL=ws://<IP-may-chay-backend>:9090
+   ```
+
+   Không dùng `localhost` hoặc `127.0.0.1` trên điện thoại.
+3. Trong PowerShell:
+
+   ```powershell
+   cd app\sgu-app
+   npm.cmd install
+   npx.cmd expo start --lan --port 8090
+   ```
+
+4. Mở Expo Go trên Android/iPhone và quét QR. Cho phép ứng dụng truy cập mạng nội bộ nếu được hỏi.
+
+### Khác mạng bằng Tailscale
+
+Cài và đăng nhập Tailscale trên điện thoại và máy chạy backend bằng cùng một tailnet. Nếu Expo và backend chạy cùng máy, cài Tailscale trên máy đó và điện thoại. Tailscale cho phép app gọi backend; Expo Go tải JavaScript từ Metro qua tunnel Expo.
+
+1. Trên Windows, lấy IP Tailscale của máy backend bằng `tailscale ip -4`.
+2. Đặt IP đó vào hai biến trong `app/sgu-app/.env`:
+
+   ```dotenv
+   EXPO_PUBLIC_API_URL=http://100.x.y.z:8080
+   EXPO_PUBLIC_WS_URL=ws://100.x.y.z:9090
+   ```
+
+   Thay `100.x.y.z` bằng IP thật của máy backend. Nếu máy chạy Expo khác máy backend, hai biến này vẫn phải trỏ đến máy backend.
+3. Từ thư mục gốc repo, chạy Metro qua tunnel:
+
+   ```powershell
+   cd app\sgu-app
+   npx.cmd expo start --tunnel --port 8090 --clear
+   ```
+
+4. Quét QR bằng Expo Go. Điện thoại và máy chạy Expo cần truy cập Internet để tunnel hoạt động.
+
+Cho phép điện thoại truy cập api-gateway (`8080`) và ws-server (`9090`) qua tailnet; kiểm tra tailnet ACL/grants nếu kết nối backend không được. Không cần mở các cổng backend ra Internet công cộng. `--clear` xóa cache Metro, có thể bỏ ở các lần chạy tiếp theo nếu không gặp bundle cũ hoặc lỗi cache. Tunnel chỉ dùng cho Metro; API và WebSocket vẫn kết nối trực tiếp qua Tailscale.
+
+## Chạy Android native
+
+Expo Go bổ sung lựa chọn chạy trên cả Android và iOS; cách build native Android vẫn dùng được. Cần Android Studio/Android SDK và bật USB debugging trên điện thoại. Với USB, đặt `.env` như sau:
+
+```dotenv
 EXPO_PUBLIC_API_URL=http://localhost:8080
 EXPO_PUBLIC_WS_URL=ws://localhost:9090
 ```
 
-Khi dùng USB, chuyển cổng về máy tính (lệnh phải chạy lại mỗi lần cắm lại cáp):
+Sau đó chạy trong PowerShell tại `app/sgu-app`:
 
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8080 tcp:8080
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:9090 tcp:9090
+adb reverse tcp:8080 tcp:8080
+adb reverse tcp:9090 tcp:9090
+npx.cmd expo run:android
 ```
+
+Chạy lại `adb reverse` sau khi cắm lại cáp. Nếu `adb` không được nhận dạng, dùng đường dẫn đầy đủ tới `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`. Khi không dùng USB, đặt URL trong `.env` thành IP LAN/Tailscale mà điện thoại truy cập được.
 
 Kiểm tra kiểu dữ liệu: `npx tsc --noEmit`. Xem thêm cách dùng `adb` và `otp-app` trong `app/README.md`.
 
@@ -75,4 +119,4 @@ sgu-app/
 - Đổi token: `apiFetch` gặp 401 thì gọi `/api/v1/auth/refresh-tokens` với header `X-Refresh-Token`, lưu cặp token mới (máy chủ xoay vòng refresh token, mỗi token chỉ dùng một lần). Nhiều yêu cầu 401 cùng lúc chỉ gọi refresh một lần.
 - Tin nhắn realtime gửi qua WebSocket theo khung `path=...`. Sửa và thu hồi có đường REST dự phòng khi chưa kết nối realtime.
 - Không để mật khẩu hay token trong mã nguồn; đọc từ biến môi trường.
-- iOS chưa được kiểm thử. Mọi thay đổi phải kiểm tra lại trên Android trước khi ghi nhận là xong.
+- Giao diện và API được dùng chung trên Android và iOS. Mở tệp tải về dùng trình xem tài liệu của hệ điều hành. iOS cần được kiểm thử bằng Expo Go trên thiết bị thật.

@@ -98,11 +98,40 @@ Tạo `.env` từ `.env.example`:
 EXPO_PUBLIC_API_URL=http://localhost:8080
 ```
 
-- Chạy trên điện thoại qua USB và `adb reverse`: giữ `localhost:8080`.
+- Chạy bằng Expo Go hoặc qua Wi-Fi/Tailscale: đặt IP LAN hoặc Tailscale của máy backend thay cho `localhost`, ví dụ `http://100.x.y.z:8080`.
+- Chạy app native trên điện thoại qua USB và `adb reverse`: giữ `localhost:8080`.
 - Chạy trên máy ảo Android Studio: vẫn dùng `adb reverse tcp:8080 tcp:8080`, không dùng `10.0.2.2`.
-- Chạy qua Wi-Fi (không cần USB): điện thoại và máy chạy backend phải cùng mạng. Tìm IP máy chạy backend bằng `ipconfig` (IPv4 của Wi-Fi), rồi đặt `EXPO_PUBLIC_API_URL=http://<IP>:8080`. Cổng 8080 phải được phép qua tường lửa Windows. Đổi mạng hoặc đổi IP thì phải sửa `.env` và build lại.
+- Chạy qua Wi-Fi (không cần USB): điện thoại và máy chạy backend phải cùng mạng. Tìm IP máy chạy backend bằng `ipconfig` (IPv4 của Wi-Fi), rồi đặt `EXPO_PUBLIC_API_URL=http://<IP>:8080`. Cổng 8080 phải được phép qua tường lửa Windows. Khi dùng Expo Go, sửa `.env` rồi khởi động lại Metro; với app native release, đổi `.env` thì phải build lại.
 
 ### 2.4. Chạy
+
+#### Chạy trên điện thoại bằng Expo Go
+
+Expo Go dùng để phát triển/kiểm thử và không cần build APK. Cài Expo Go trên điện thoại, bảo đảm tương thích với Expo SDK của dự án, rồi cấu hình `EXPO_PUBLIC_API_URL` như mục 2.3. Điện thoại Android được hỗ trợ; iOS có thể thử bằng Expo Go nhưng hiện chưa được kiểm thử trên thiết bị thật. Điện thoại cần truy cập được api-gateway ở cổng `8080`.
+
+**Cùng mạng LAN:** kết nối điện thoại và máy chạy Expo cùng Wi-Fi. Trên máy backend, chạy `ipconfig`, lấy IPv4 của card mạng đang dùng và đặt vào `.env`, ví dụ `EXPO_PUBLIC_API_URL=http://192.168.1.20:8080`. Tránh Wi-Fi khách hoặc mạng bật client isolation. Tại thư mục `app/otp-app`, chạy:
+
+```powershell
+npx.cmd expo start --lan --port 8091
+```
+
+Mở Expo Go và quét QR. Không dùng `localhost` trong `.env` khi chạy trên điện thoại.
+
+**Khác mạng bằng Tailscale:** cài và đăng nhập Tailscale trên điện thoại và máy chạy backend bằng cùng một tailnet. Nếu Expo và backend ở cùng máy, cài Tailscale trên máy đó và điện thoại. Tailscale giúp điện thoại gọi API; Expo Go tải JavaScript từ Metro qua tunnel Expo.
+
+1. Trên Windows, lấy IP Tailscale của máy backend bằng `tailscale ip -4`.
+2. Đặt IP đó vào `.env`, ví dụ `EXPO_PUBLIC_API_URL=http://100.x.y.z:8080`.
+3. Tại thư mục `app/otp-app`, chạy Expo qua tunnel:
+
+   ```powershell
+   npx.cmd expo start --tunnel --port 8091 --clear
+   ```
+
+4. Quét QR bằng Expo Go. Điện thoại và máy chạy Expo cần truy cập Internet để tunnel hoạt động.
+
+Cho phép điện thoại truy cập api-gateway (`8080`) qua tailnet; kiểm tra tailnet ACL/grants nếu không kết nối được backend. Không cần mở cổng backend ra Internet công cộng. `--clear` xóa cache Metro; có thể bỏ ở những lần chạy tiếp theo nếu không gặp bundle cũ hoặc lỗi cache. Tunnel chỉ dùng cho Metro; API vẫn kết nối trực tiếp qua Tailscale. Plugin cấu hình native trong `app.json` không áp dụng lên Expo Go; nếu Expo Go không kết nối được API qua HTTP, dùng bản native bên dưới.
+
+#### Build và chạy app native (cách cũ)
 
 ```bash
 adb reverse tcp:8080 tcp:8080

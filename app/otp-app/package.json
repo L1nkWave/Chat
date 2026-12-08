@@ -12,7 +12,7 @@
     "@noble/curves": "^1.9.0",
     "@noble/hashes": "^1.8.0",
     "@scure/base": "^1.2.0",
-    "expo": "~58.1.0",
+    "expo": "~58.1.1",
     "expo-build-properties": "~58.0.12",
     "expo-camera": "~58.0.14",
     "expo-local-authentication": "~58.0.3",
