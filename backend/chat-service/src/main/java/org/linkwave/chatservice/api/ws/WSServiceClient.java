@@ -35,6 +35,15 @@ public interface WSServiceClient {
             @RequestBody MembershipNotification notification
     );
 
+
+    /** Internal push path for callbacks that do not have the original user's access token. */
+    @PostMapping("/internal/bot-messages")
+    void notifyBotMessageInternal(@RequestBody BotMessageNotification notification);
+
+    /** Register a member for realtime delivery using the internal service key. */
+    @PostMapping("/internal/{chatId}/members/{memberId}")
+    void addMemberInternal(@PathVariable String chatId, @PathVariable Long memberId);
+
     // action: JOIN | LEAVE | KICK | SET_ROLE
     record MembershipNotification(String action, Long memberId, Long initiatorId) {}
 

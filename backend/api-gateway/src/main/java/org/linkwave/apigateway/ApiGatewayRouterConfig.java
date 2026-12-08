@@ -66,6 +66,11 @@ public class ApiGatewayRouterConfig {
                         .path("/api/v1/admin/**")
                         .filters(f -> f.filter(authHeaderGatewayFilter))
                         .uri(USER_SERVICE.getUrl()))
+                // Email decision links are protected by an expiring one-time token in chat-service.
+                // Do not inject a user's Authorization header into this public callback route.
+                .route(r -> r
+                        .path("/api/v1/room-bookings/**")
+                        .uri(CHAT_SERVICE.getUrl()))
                 .route(r -> r
                         .path("/api/v1/moderation/**")
                         .filters(f -> f.filter(authHeaderGatewayFilter))

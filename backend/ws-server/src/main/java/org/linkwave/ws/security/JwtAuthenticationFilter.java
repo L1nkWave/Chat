@@ -27,6 +27,8 @@ import static jakarta.servlet.http.HttpServletResponse.SC_BAD_REQUEST;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final RequestMatcher requestMatcher = PathPatternRequestMatcher.withDefaults().matcher("/api/v*/ws-chats/**");
+    private final RequestMatcher internalMatcher =
+            PathPatternRequestMatcher.withDefaults().matcher("/api/v*/ws-chats/internal/**");
     private final AuthenticationConverter authenticationConverter;
     private final ObjectMapper objectMapper;
 
@@ -34,8 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(@NonNull HttpServletRequest request,
                                     @NonNull HttpServletResponse response,
                                     @NonNull FilterChain filterChain) throws IOException, ServletException {
-
-        if (!requestMatcher.matches(request)) {
+        if (!requestMatcher.matches(request) || internalMatcher.matches(request)) {
             filterChain.doFilter(request, response);
             return;
         }

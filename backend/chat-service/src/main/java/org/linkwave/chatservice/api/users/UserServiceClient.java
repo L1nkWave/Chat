@@ -18,6 +18,9 @@ import static java.util.stream.Collectors.toMap;
 @FeignClient(value = "user-service", path = "/api/v1/users")
 public interface UserServiceClient {
 
+    @GetMapping("/me/room-booking-contact")
+    RoomBookingContactDto getRoomBookingContact(@RequestHeader("Authorization") String authHeader);
+
     @GetMapping("/{userId}")
     UserDto getUser(
             @PathVariable Long userId,
@@ -46,6 +49,10 @@ public interface UserServiceClient {
 
     @GetMapping("/{id}/access")
     AccessDto getAccess(@PathVariable("id") Long id, @RequestHeader("Authorization") String authHeader);
+
+    /** Contains only name and phone from the authenticated user's own profile. */
+    record RoomBookingContactDto(String name, String phone) {
+    }
 
     default Map<Long, ContactDto> fetchAllContacts(@NonNull RequestInitiator initiator, int batchSize) {
         final String username = ""; // any username is matched
